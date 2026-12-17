@@ -1,5 +1,5 @@
 import { ChannelType } from '../../../channel/channel-type.js';
-import type { AsyncCloseable } from '../../../driver/port/async-closeable.js';
+import type { AsyncCloseable } from '../shared/async-closeable.js';
 import { ClockDriver } from '../../../driver/port/external/clock/clock-driver.js';
 
 export type ChannelMode = 'dynamic' | 'static';
