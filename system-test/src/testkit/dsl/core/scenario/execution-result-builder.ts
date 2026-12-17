@@ -6,8 +6,6 @@ import type { ExecutionResult } from './execution-result.js';
 export class ExecutionResultBuilder<TResponse> {
   private _result: Result<TResponse, SystemError> | null = null;
   private _context: ScenarioContext | null = null;
-  private _orderNumber: string | null = null;
-  private _couponCode: string | null = null;
 
   withResult(result: Result<TResponse, SystemError>): this {
     this._result = result;
@@ -17,24 +15,6 @@ export class ExecutionResultBuilder<TResponse> {
   withContext(context: ScenarioContext): this {
     this._context = context;
     return this;
-  }
-
-  orderNumber(orderNumber: string): this {
-    this._orderNumber = orderNumber;
-    return this;
-  }
-
-  couponCode(code: string): this {
-    this._couponCode = code;
-    return this;
-  }
-
-  getOrderNumber(): string | null {
-    return this._orderNumber;
-  }
-
-  getCouponCode(): string | null {
-    return this._couponCode;
   }
 
   build(): ExecutionResult<TResponse> {

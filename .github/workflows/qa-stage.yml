@@ -103,7 +103,6 @@ jobs:
             [
               { "name": "EventsCompanion UI", "url": "http://localhost:3311/" },
               { "name": "EventsCompanion API", "url": "http://localhost:8311/health" },
-              { "name": "ERP", "url": "http://localhost:9311/erp/health" },
               { "name": "Clock", "url": "http://localhost:9311/clock/health" }
             ]
           compose-file: docker-compose.pipeline.real.yml

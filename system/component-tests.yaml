@@ -13,7 +13,7 @@ suites:
   - id: integration
     name: Narrow Integration
     command: npm run test:integration
-    sampleTest: "inserts an order and finds it by order number"
+    sampleTest: "creates an event and stores its sessions"
     requiresDocker: true
   - id: component
     name: Component

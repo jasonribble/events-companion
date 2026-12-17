@@ -12,13 +12,7 @@ export interface TestConfig {
     backendApiUrl: string;
   };
   externalSystems: {
-    erp: {
-      url: string;
-    };
     clock: {
-      url: string;
-    };
-    tax: {
       url: string;
     };
   };
@@ -47,11 +41,9 @@ export function loadConfiguration(overrides?: ConfigOverrides): TestConfig {
   // Suffix matches externalSystemMode so stub/real suites in one tests.yaml
   // run can each get their own URL set.
   const suffix = '_' + externalSystemMode.toUpperCase();
-  config.eventsCompanion.frontendUrl = getEnvVarOrDefault('MYSHOP_UI_BASE_URL' + suffix, config.eventsCompanion.frontendUrl);
-  config.eventsCompanion.backendApiUrl = getEnvVarOrDefault('MYSHOP_API_BASE_URL' + suffix, config.eventsCompanion.backendApiUrl);
-  config.externalSystems.erp.url = getEnvVarOrDefault('ERP_API_BASE_URL' + suffix, config.externalSystems.erp.url);
+  config.eventsCompanion.frontendUrl = getEnvVarOrDefault('EVENTS_COMPANION_UI_BASE_URL' + suffix, config.eventsCompanion.frontendUrl);
+  config.eventsCompanion.backendApiUrl = getEnvVarOrDefault('EVENTS_COMPANION_API_BASE_URL' + suffix, config.eventsCompanion.backendApiUrl);
   config.externalSystems.clock.url = getEnvVarOrDefault('CLOCK_API_BASE_URL' + suffix, config.externalSystems.clock.url);
-  config.externalSystems.tax.url = getEnvVarOrDefault('TAX_API_BASE_URL' + suffix, config.externalSystems.tax.url);
 
   return config;
 }

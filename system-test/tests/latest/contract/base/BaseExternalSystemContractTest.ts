@@ -4,7 +4,7 @@
 // to a fixed external-system mode. In TypeScript each spec file sets the
 // mode via `process.env.EXTERNAL_SYSTEM_MODE` before importing fixtures,
 // so this module exposes only the test-type alias used by the per-entity
-// contract helpers (BaseClockContractTest, BaseErpContractTest, BaseTaxContractTest).
+// contract helpers (BaseClockContractTest).
 
 import type { withApp } from '../../../../src/testkit/driver/adapter/shared/client/playwright/withApp.js';
 
