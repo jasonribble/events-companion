@@ -1,65 +1,99 @@
-# EventsCompanion — Use Case Narrative: Place Order
+# Events Companion — Use Case Narrative
 
-### Use Case Name
-Place Order
-
-### Primary Actor
-Customer
-
-### Goal
-The customer successfully places an order for a product.
-
-### Preconditions
-- The customer is registered and logged into the system.
-- The products to be ordered exist in SAP.
-
-### Main Success Scenario
-1. The customer enters a product SKU.
-2. The customer enters the desired quantity.
-3. The customer submits the order.
-4. The system validates the desired quantity.
-5. The system validates that the product exists SAP.
-6. The system creates the order.
-7. The system provides an order confirmation to the customer.
-
-### Extensions (Alternative Flows)
-- 4a. Non-positive quantity:
-    - The system notifies the customer and suggests entering a valid quantity.
-- 5a. SAP is unavailable:
-    - The system notifies the customer that product information cannot be retrieved at this time.
-- 5b. Product not available:
-    - The system notifies the customer and suggests removing or replacing unavailable items.
-
-### Postconditions
-- The order is created and stored in the system.
-- The customer receives an order confirmation.
-
----
-
-## Use Case Narrative Template
-
-In a Real Life Project, we would write Use Case Narratives for the other Use Cases too. Use the template below:
-
-### Use Case Name
-TODO: Use Case Name
+## Use Case: Build a Personal Schedule
 
 ### Primary Actor
-TODO: Primary Actor
+
+Attendee
 
 ### Goal
-TODO: What the actor is trying to achieve.
+
+To keep a personal list of the sessions they want to attend, and get that list into their own calendar.
 
 ### Preconditions
-- TODO: What must be true before this use case starts.
+
+- The coordinator has created the event and published its schedule.
+- The attendee can open the event schedule.
 
 ### Main Success Scenario
-1. TODO: First step.
-2. TODO: Next step.
-3. TODO: Continue until the goal is achieved.
 
-### Extensions (Alternative Flows)
-- TODO: Step number + condition:
-    - TODO: What the system does differently.
+1. The attendee opens the event schedule.
+2. The system shows the sessions with their titles, times and rooms.
+3. The attendee selects a session.
+4. The system adds the session to their personal schedule and marks it as selected on the event schedule.
+5. The attendee asks for a subscription link to their personal schedule.
+6. The system creates a link that serves their personal schedule as a calendar feed.
+7. The system shows the link with a short instruction for adding it to a calendar app.
+8. The attendee adds the link to their calendar app, which fetches the personal schedule.
+
+### Extensions
+
+TBD
 
 ### Postconditions
-- TODO: What is true after successful completion.
+
+- The attendee's personal schedule is stored.
+- The attendee holds a link that serves their personal schedule as a calendar feed.
+  Attendees can open the event and select its sessions.
+
+## Use Case: Create Event
+
+### Primary Actor
+
+Coordinator
+
+### Goal
+
+To register a new event.
+
+### Preconditions
+
+- The coordinator can reach the app.
+
+### Main Success Scenario
+
+1. The coordinator starts a new event.
+2. The system asks for the event's name, dates and place.
+3. The coordinator enters the event details.
+4. The system creates the event.
+
+### Extensions
+
+Left for later, as agreed.
+
+### Postconditions
+
+- The event exists.
+
+## Use Case: Manage Sessions
+
+### Primary Actor
+
+Coordinator
+
+### Goal
+
+To fill an event's schedule with sessions.
+
+### Preconditions
+
+- The event exists.
+- The coordinator can edit the event.
+
+### Main Success Scenario
+
+1. The coordinator opens the event's sessions.
+2. The system shows the sessions already on the event.
+3. The coordinator adds or changes a session, giving its title, time and room.
+4. The system saves the session to the event's schedule.
+5. The coordinator publishes the schedule.
+6. The system makes the schedule visible to attendees.
+
+### Extensions
+
+TBD
+
+### Postconditions
+
+- The event's schedule holds the sessions.
+- Attendees can open the event and select its sessions.

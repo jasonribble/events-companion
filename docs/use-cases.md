@@ -1,20 +1,16 @@
-# EventsCompanion — Use Cases
+# Events Companion — Use Case Diagram
 
 ```mermaid
 graph LR
-    Customer([Customer])
-    Seller([EventsCompanion Owner])
-    ERP([ERP])
+    Attendee([Attendee])
+    Coordinator([Coordinator])
     Clock([Clock])
 
-    Customer --> PlaceOrder(Place Order)
-    Customer --> CancelOrder(Cancel Order)
-    Customer --> ViewOrder(View Order)
-    Seller --> PublishCoupon(Publish Coupon)
-    Customer --> BrowseCoupons(Browse Coupons)
+    Coordinator --> CreateEvent(Create Event)
+    Coordinator --> ManageSessions(Manage Sessions)
+    Attendee --> BuildSchedule(Build a Personal Schedule)
 
-    PlaceOrder --> ERP
-    PlaceOrder --> Clock
-    CancelOrder --> Clock
-    PublishCoupon --> Clock
+    CreateEvent --> Clock
+    ManageSessions --> Clock
+    BuildSchedule --> Clock
 ```
