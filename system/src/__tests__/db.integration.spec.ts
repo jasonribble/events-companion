@@ -6,9 +6,8 @@ import {
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Canonical schema — the same migrations Flyway applies for the Java backend
-// (system/db/migrations). Applied to the throwaway container so the test
-// exercises the real DDL.
+// Canonical schema — the same migrations Flyway applies (db/migrations).
+// Applied to the throwaway container so the test exercises the real DDL.
 const MIGRATIONS_DIR = path.resolve(__dirname, '../../../db/migrations');
 
 async function applyMigrations(
@@ -39,6 +38,9 @@ async function applyMigrations(
 describe('db adapter [integration]', () => {
   let postgres: StartedPostgreSqlContainer;
   let db: typeof import('../lib/db');
+  let events: typeof import('../lib/events');
+  let sessions: typeof import('../lib/sessions');
+  let picks: typeof import('../lib/picks');
 
   beforeAll(async () => {
     postgres = await new PostgreSqlContainer('postgres:16-alpine')
@@ -58,6 +60,9 @@ describe('db adapter [integration]', () => {
     process.env.POSTGRES_DB_PASSWORD = postgres.getPassword();
 
     db = await import('../lib/db');
+    events = await import('../lib/events');
+    sessions = await import('../lib/sessions');
+    picks = await import('../lib/picks');
   }, 120_000);
 
   afterAll(async () => {
@@ -72,31 +77,68 @@ describe('db adapter [integration]', () => {
     }
   }, 60_000);
 
-  it('inserts an order and finds it by order number', async () => {
-    await db.insertOrder({
-      orderNumber: 'ORD-100',
-      orderTimestamp: new Date('2026-01-01T00:00:00Z'),
-      country: 'US',
-      sku: 'BOOK-123',
-      quantity: 2,
-      unitPrice: 10.0,
-      basePrice: 20.0,
-      discountRate: 0,
-      discountAmount: 0,
-      subtotalPrice: 20.0,
-      taxRate: 0.1,
-      taxAmount: 2.0,
-      totalPrice: 22.0,
-      appliedCouponCode: null,
-      status: 'PLACED',
+  it('creates an event and stores its sessions', async () => {
+    const event = await events.insertEvent({
+      name: 'Developer Summit',
+      startsOn: '2026-09-01',
+      endsOn: '2026-09-02',
+      place: 'Lisbon',
     });
 
-    const found = await db.findByOrderNumber('ORD-100');
+    await sessions.insertSession({
+      eventId: event.id,
+      title: 'Opening Keynote',
+      startsAt: new Date('2026-09-01T09:00:00Z'),
+      endsAt: new Date('2026-09-01T10:00:00Z'),
+      room: 'Main Hall',
+    });
 
-    expect(found).not.toBeNull();
-    expect(found!.sku).toBe('BOOK-123');
-    // numeric columns round-trip as strings via node-postgres.
-    expect(Number(found!.total_price)).toBeCloseTo(22.0);
-    expect(found!.status).toBe('PLACED');
+    const onSchedule = await sessions.findSessionsByEvent(event.id);
+
+    expect(onSchedule).toHaveLength(1);
+    expect(onSchedule[0].title).toBe('Opening Keynote');
+    expect(event.schedule_published).toBe(false);
+  });
+
+  it('keeps an attendee\'s picks in their personal schedule', async () => {
+    const event = await events.insertEvent({
+      name: 'Design Week',
+      startsOn: '2026-10-05',
+      endsOn: '2026-10-05',
+      place: 'Berlin',
+    });
+    const talk = await sessions.insertSession({
+      eventId: event.id,
+      title: 'Designing for calendars',
+      startsAt: new Date('2026-10-05T13:00:00Z'),
+      endsAt: new Date('2026-10-05T14:00:00Z'),
+      room: 'Room B',
+    });
+
+    await picks.pickSession('att-1', talk.id);
+    // Picking twice is idempotent — the feed must not show duplicates.
+    await picks.pickSession('att-1', talk.id);
+
+    const personal = await picks.findPickedSessions('att-1');
+
+    expect(personal.map((s) => s.title)).toEqual(['Designing for calendars']);
+  });
+
+  it('rejects a second session in the same room at the same time', async () => {
+    const event = await events.insertEvent({
+      name: 'Clash Day',
+      startsOn: '2026-11-01',
+      endsOn: '2026-11-01',
+      place: 'Online',
+    });
+    const slot = {
+      eventId: event.id,
+      startsAt: new Date('2026-11-01T09:00:00Z'),
+      endsAt: new Date('2026-11-01T10:00:00Z'),
+      room: 'Room 1',
+    };
+
+    await sessions.insertSession({ ...slot, title: 'First' });
+    await expect(sessions.insertSession({ ...slot, title: 'Second' })).rejects.toThrow();
   });
 });
