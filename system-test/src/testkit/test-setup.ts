@@ -4,15 +4,10 @@ import type { ChannelMode } from './dsl/scenario-dsl.js';
 import { UseCaseContext } from './dsl/core/shared/use-case-context.js';
 import { EventsCompanionApiDriver } from './driver/adapter/api/events-companion-api-driver.js';
 import { EventsCompanionUiDriver } from './driver/adapter/ui/events-companion-ui-driver.js';
-import { ErpRealDriver } from './driver/adapter/external/erp/erp-real-driver.js';
-import { ErpStubDriver } from './driver/adapter/external/erp/erp-stub-driver.js';
 import { ClockRealDriver } from './driver/adapter/external/clock/clock-real-driver.js';
 import { ClockStubDriver } from './driver/adapter/external/clock/clock-stub-driver.js';
-import { TaxRealDriver } from './driver/adapter/external/tax/tax-real-driver.js';
-import { TaxStubDriver } from './driver/adapter/external/tax/tax-stub-driver.js';
-import { ErpDriver } from './driver/port/external/erp/erp-driver.js';
 import { ClockDriver } from './driver/port/external/clock/clock-driver.js';
-import { TaxDriver } from './driver/port/external/tax/tax-driver.js';
+import type { EventsCompanionDriver } from './driver/port/events-companion-driver.js';
 import { Browser } from 'playwright';
 import { ChannelType, type ChannelTypeValue } from './channel/channel-type.js';
 import { envOrDefault, nonEmptyOr } from './common/fallback.js';
@@ -35,13 +30,12 @@ export function createScenario(options: ScenarioOptions = {}): ScenarioDsl {
   const channelMode: ChannelMode = nonEmptyOr(options.channelMode, envOrDefault('CHANNEL_MODE', 'dynamic').toLowerCase() as ChannelMode);
   const channel = options.channel ?? ChannelType.API;
 
-  const app = new AppContext({
+  const app = new AppContext<EventsCompanionDriver>({
     channelMode,
     channel,
-    eventsCompanionDriverFactory: (ch) => createEventsCompanionDriverForChannel(config, ch as Channel, options),
-    erpDriver: createErpDriver(config, mode),
+    driverFactory: (ch) => createEventsCompanionDriverForChannel(config, ch as Channel, options),
     clockDriver: createClockDriver(config, mode),
-    taxDriver: createTaxDriver(config, mode),
+    healthCheck: async (driver) => (await driver.goToEventsCompanion({})).success,
   });
 
   const useCaseContext = new UseCaseContext(mode);
@@ -56,17 +50,7 @@ function createEventsCompanionDriverForChannel(config: TestConfig, channel: Chan
   return new EventsCompanionApiDriver(config.eventsCompanion.backendApiUrl);
 }
 
-function createErpDriver(config: TestConfig, mode: ExternalSystemMode): ErpDriver {
-  if (mode === 'stub') return new ErpStubDriver(config.externalSystems.erp.url);
-  return new ErpRealDriver(config.externalSystems.erp.url);
-}
-
 function createClockDriver(config: TestConfig, mode: ExternalSystemMode): ClockDriver {
   if (mode === 'stub') return new ClockStubDriver(config.externalSystems.clock.url);
   return new ClockRealDriver();
-}
-
-function createTaxDriver(config: TestConfig, mode: ExternalSystemMode): TaxDriver {
-  if (mode === 'stub') return new TaxStubDriver(config.externalSystems.tax.url);
-  return new TaxRealDriver(config.externalSystems.tax.url);
 }

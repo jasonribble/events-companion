@@ -1,53 +1,60 @@
 import { ChannelType } from '../../../channel/channel-type.js';
-import { EventsCompanionDriver } from '../../../driver/port/events-companion-driver.js';
-import { ErpDriver } from '../../../driver/port/external/erp/erp-driver.js';
+import type { AsyncCloseable } from '../../../driver/port/async-closeable.js';
 import { ClockDriver } from '../../../driver/port/external/clock/clock-driver.js';
-import { TaxDriver } from '../../../driver/port/external/tax/tax-driver.js';
 
 export type ChannelMode = 'dynamic' | 'static';
 
 const STATIC_CHANNEL = ChannelType.API;
 
-export class AppContext {
-  private readonly shops = new Map<string, EventsCompanionDriver>();
+/**
+ * System-agnostic scenario wiring: holds the active channel and the drivers for
+ * the system under test plus its external systems. The concrete system driver
+ * type is supplied by the caller, so this file stays free of any domain types.
+ */
+export class AppContext<TDriver extends AsyncCloseable = AsyncCloseable> {
+  private readonly drivers = new Map<string, TDriver>();
   private readonly channelMode: ChannelMode;
   private readonly channel: string;
-  private readonly eventsCompanionDriverFactory: (channel: string) => EventsCompanionDriver;
-  readonly erpDriver: ErpDriver;
+  private readonly driverFactory: (channel: string) => TDriver;
+  private readonly healthCheck?: (driver: TDriver) => Promise<boolean>;
   readonly clockDriver: ClockDriver;
-  readonly taxDriver: TaxDriver;
 
   constructor(opts: {
     channelMode: ChannelMode;
     channel: string;
-    eventsCompanionDriverFactory: (channel: string) => EventsCompanionDriver;
-    erpDriver: ErpDriver;
+    driverFactory: (channel: string) => TDriver;
     clockDriver: ClockDriver;
-    taxDriver: TaxDriver;
+    healthCheck?: (driver: TDriver) => Promise<boolean>;
   }) {
     this.channelMode = opts.channelMode;
     this.channel = opts.channel;
-    this.eventsCompanionDriverFactory = opts.eventsCompanionDriverFactory;
-    this.erpDriver = opts.erpDriver;
+    this.driverFactory = opts.driverFactory;
     this.clockDriver = opts.clockDriver;
-    this.taxDriver = opts.taxDriver;
+    this.healthCheck = opts.healthCheck;
   }
 
-  eventsCompanion(mode?: ChannelMode): EventsCompanionDriver {
+  /** The system-under-test driver for the active channel (or the given one). */
+  system(mode?: ChannelMode): TDriver {
     const resolvedMode = mode ?? this.channelMode;
     const channel = resolvedMode === 'static' ? STATIC_CHANNEL : this.channel;
-    if (!this.shops.has(channel)) {
-      this.shops.set(channel, this.eventsCompanionDriverFactory(channel));
+    if (!this.drivers.has(channel)) {
+      this.drivers.set(channel, this.driverFactory(channel));
     }
-    return this.shops.get(channel)!;
+    return this.drivers.get(channel)!;
+  }
+
+  /** True when the system under test answers its health probe (if one was supplied). */
+  async isSystemRunning(): Promise<boolean> {
+    if (!this.healthCheck) {
+      return true;
+    }
+    return this.healthCheck(this.system());
   }
 
   async closeAll(): Promise<void> {
-    for (const driver of this.shops.values()) {
+    for (const driver of this.drivers.values()) {
       await driver.close();
     }
-    await this.erpDriver.close();
     await this.clockDriver.close();
-    await this.taxDriver.close();
   }
 }

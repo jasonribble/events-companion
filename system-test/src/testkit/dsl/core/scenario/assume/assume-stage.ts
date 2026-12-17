@@ -1,47 +1,42 @@
 import { expect } from '@playwright/test';
+import type { AsyncCloseable } from '../../../../driver/port/async-closeable.js';
 import { AppContext } from '../app-context.js';
-import type { AssumeStage as IAssumeStage } from '../../../port/assume/assume-stage.js';
-import type { AssumeRunning as IAssumeRunning } from '../../../port/assume/steps/assume-running.js';
 
-export class AssumeStage implements IAssumeStage {
-  constructor(private readonly app: AppContext) {}
+/**
+ * System-agnostic readiness assumptions. Each external system that the kit
+ * knows how to probe gets a method; the system under test is probed through the
+ * health check handed to `AppContext`.
+ */
+export class AssumeStage<TDriver extends AsyncCloseable = AsyncCloseable> {
+  constructor(private readonly app: AppContext<TDriver>) {}
 
-  eventsCompanion(): AssumeRunning {
+  /** The system under test. Named for this repo's system, so smoke tests read naturally. */
+  eventsCompanion(): AssumeRunning<this> {
+    return this.system();
+  }
+
+  system(): AssumeRunning<this> {
     return new AssumeRunning(this, async () => {
-      const result = await this.app.eventsCompanion().goToEventsCompanion({});
-      expect(result.success).toBe(true);
+      const running = await this.app.isSystemRunning();
+      expect(running).toBe(true);
     });
   }
 
-  erp(): AssumeRunning {
-    return new AssumeRunning(this, async () => {
-      const result = await this.app.erpDriver.goToErp();
-      expect(result.success).toBe(true);
-    });
-  }
-
-  clock(): AssumeRunning {
+  clock(): AssumeRunning<this> {
     return new AssumeRunning(this, async () => {
       const result = await this.app.clockDriver.goToClock();
       expect(result.success).toBe(true);
     });
   }
-
-  tax(): AssumeRunning {
-    return new AssumeRunning(this, async () => {
-      const result = await this.app.taxDriver.goToTax();
-      expect(result.success).toBe(true);
-    });
-  }
 }
 
-export class AssumeRunning implements IAssumeRunning {
+export class AssumeRunning<TStage> {
   constructor(
-    private readonly stage: AssumeStage,
+    private readonly stage: TStage,
     private readonly checkFn: () => Promise<void>,
   ) {}
 
-  async shouldBeRunning(): Promise<AssumeStage> {
+  async shouldBeRunning(): Promise<TStage> {
     await this.checkFn();
     return this.stage;
   }

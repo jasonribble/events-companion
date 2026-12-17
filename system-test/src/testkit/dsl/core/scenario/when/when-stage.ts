@@ -1,36 +1,18 @@
-import { UseCaseContext } from '../../shared/use-case-context.js';
-import { AppContext } from '../app-context.js';
-import { ScenarioContext } from '../scenario-context.js';
-import { WhenPlaceOrder } from './when-place-order.js';
-import { WhenCancelOrder } from './when-cancel-order.js';
-import { WhenViewOrder } from './when-view-order.js';
-import { WhenPublishCoupon } from './when-publish-coupon.js';
-import { WhenBrowseCoupons } from './when-browse-coupons.js';
+import type { UseCaseContext } from '../../shared/use-case-context.js';
+import type { AppContext } from '../app-context.js';
+import type { EventsCompanionDriver } from '../../../../driver/port/events-companion-driver.js';
+import type { ScenarioContext } from '../scenario-context.js';
+import { WhenSchedule } from './when-schedule.js';
+import type { WhenStage as IWhenStage } from '../../../port/when/when-stage.js';
 
-export class WhenStage {
+export class WhenStage implements IWhenStage {
   constructor(
-    private readonly app: AppContext,
-    private readonly ctx: ScenarioContext,
-    private readonly useCaseContext: UseCaseContext,
+    readonly app: AppContext<EventsCompanionDriver>,
+    readonly ctx: ScenarioContext,
+    readonly useCaseContext: UseCaseContext,
   ) {}
 
-  placeOrder(): WhenPlaceOrder {
-    return new WhenPlaceOrder(this.app, this.ctx, this.useCaseContext);
-  }
-
-  cancelOrder(): WhenCancelOrder {
-    return new WhenCancelOrder(this.app, this.ctx, this.useCaseContext);
-  }
-
-  viewOrder(): WhenViewOrder {
-    return new WhenViewOrder(this.app, this.ctx, this.useCaseContext);
-  }
-
-  publishCoupon(): WhenPublishCoupon {
-    return new WhenPublishCoupon(this.app, this.ctx, this.useCaseContext);
-  }
-
-  browseCoupons(): WhenBrowseCoupons {
-    return new WhenBrowseCoupons(this.app, this.ctx, this.useCaseContext);
+  schedule(): WhenSchedule {
+    return new WhenSchedule(this.app, this.ctx, this.useCaseContext);
   }
 }

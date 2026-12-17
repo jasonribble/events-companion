@@ -11,7 +11,7 @@
 All commands are run from the repo root. Point `GH_OPTIVEM_CONFIG` at the variant yaml at the repo root once per shell, then run the verbs without per-flag overrides:
 
 ```pwsh
-$env:GH_OPTIVEM_CONFIG = "gh-optivem-monolith-typescript.yaml"
+$env:GH_OPTIVEM_CONFIG = "gh-optivem.yaml"
 ```
 
 Bring up the system stack (real + stub) for the chosen architecture:
@@ -32,14 +32,6 @@ Run all latest test suites:
 gh optivem system-test run
 ```
 
-Run legacy test suites — switch the env var first, then re-run setup (legacy has its own setupCommands block):
-
-```pwsh
-$env:GH_OPTIVEM_CONFIG = "gh-optivem-monolith-typescript-legacy.yaml"
-gh optivem system-test setup
-gh optivem system-test run
-```
-
 Run only sample tests (one per suite, fast smoke):
 
 ```bash
@@ -49,7 +41,7 @@ gh optivem system-test run --sample
 Run a specific suite by ID:
 
 ```bash
-gh optivem system-test run --suite acceptance-parallel-api
+gh optivem system-test run --suite acceptance-api
 ```
 
 Rebuild container images before bringing the system up:
@@ -64,22 +56,24 @@ Stop the system when done:
 gh optivem system stop
 ```
 
-Substitute `gh-optivem-multitier-typescript.yaml` for the multitier architecture.
-
 ## Available Suite IDs
 
 | ID | Description |
 |----|-------------|
 | `smoke-stub` | Smoke tests (stub) |
 | `smoke-real` | Smoke tests (real) |
-| `acceptance-parallel-api` | Acceptance tests (parallel) - API channel |
-| `acceptance-parallel-ui` | Acceptance tests (parallel) - UI channel |
-| `acceptance-isolated-api` | Acceptance tests (isolated) - API channel |
-| `acceptance-isolated-ui` | Acceptance tests (isolated) - UI channel |
-| `contract-stub` | Contract tests (stub) |
-| `contract-stub-isolated` | Isolated contract tests (stub) |
-| `contract-real` | Contract tests (real) |
-| `e2e-api` | E2E tests (real) - API channel |
-| `e2e-ui` | E2E tests (real) - UI channel |
+| `acceptance-api` | Acceptance tests (stub) - API channel |
 
-You can also pass a **group alias** to `--suite`: `acceptance` runs every acceptance partition, while `acceptance-api` / `acceptance-ui` each run that channel's parallel + isolated partitions together.
+`acceptance` is an alias for `acceptance-api`.
+
+## Architecture rules
+
+`tests/latest/architecture/architecture-rules.spec.ts` enforces structural rules
+on the test kit (A1, A2, A7, A10) by inspecting the AST with `ts-morph`. It runs
+as part of the `architecture-test` Playwright project.
+
+## Legacy modules
+
+`tests/legacy/**` holds the earlier teaching modules (mod02–mod11). They are kept
+for the course but excluded from `tsconfig.json` and from every Playwright
+project, so they neither compile nor run.

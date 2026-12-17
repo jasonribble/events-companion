@@ -1,27 +1,20 @@
 import { HealthController } from './controllers/HealthController.js';
-import { OrderController } from './controllers/OrderController.js';
-import { CouponController } from './controllers/CouponController.js';
+import { ScheduleController } from './controllers/ScheduleController.js';
 
 export class EventsCompanionApiClient {
   private readonly healthController: HealthController;
-  private readonly orderController: OrderController;
-  private readonly couponController: CouponController;
+  private readonly scheduleController: ScheduleController;
 
   constructor(baseUrl: string) {
     this.healthController = new HealthController(baseUrl);
-    this.orderController = new OrderController(baseUrl);
-    this.couponController = new CouponController(baseUrl);
+    this.scheduleController = new ScheduleController(baseUrl);
   }
 
   health(): HealthController {
     return this.healthController;
   }
 
-  orders(): OrderController {
-    return this.orderController;
-  }
-
-  coupons(): CouponController {
-    return this.couponController;
+  schedules(): ScheduleController {
+    return this.scheduleController;
   }
 }

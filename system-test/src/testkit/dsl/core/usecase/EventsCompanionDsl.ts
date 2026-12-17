@@ -1,12 +1,9 @@
 import type { EventsCompanionDriver } from '../../../driver/port/events-companion-driver.js';
 import type { UseCaseContext } from '../shared/use-case-context.js';
-import { PlaceOrder } from './usecases/PlaceOrder.js';
-import { ViewOrder } from './usecases/ViewOrder.js';
-import { CancelOrder } from './usecases/CancelOrder.js';
-import { DeliverOrder } from './usecases/DeliverOrder.js';
-import { BrowseCoupons } from './usecases/BrowseCoupons.js';
-import { PublishCoupon } from './usecases/PublishCoupon.js';
 import { GoToEventsCompanion } from './usecases/GoToEventsCompanion.js';
+import { CreateSchedule } from './usecases/CreateSchedule.js';
+import { GetSchedule } from './usecases/GetSchedule.js';
+import { ListSchedules } from './usecases/ListSchedules.js';
 
 export class EventsCompanionDsl {
   constructor(
@@ -18,28 +15,16 @@ export class EventsCompanionDsl {
     return new GoToEventsCompanion(this.driver, this.context);
   }
 
-  placeOrder(): PlaceOrder {
-    return new PlaceOrder(this.driver, this.context);
+  createSchedule(): CreateSchedule {
+    return new CreateSchedule(this.driver, this.context);
   }
 
-  viewOrder(): ViewOrder {
-    return new ViewOrder(this.driver, this.context);
+  getSchedule(): GetSchedule {
+    return new GetSchedule(this.driver, this.context);
   }
 
-  cancelOrder(): CancelOrder {
-    return new CancelOrder(this.driver, this.context);
-  }
-
-  deliverOrder(): DeliverOrder {
-    return new DeliverOrder(this.driver, this.context);
-  }
-
-  browseCoupons(): BrowseCoupons {
-    return new BrowseCoupons(this.driver, this.context);
-  }
-
-  publishCoupon(): PublishCoupon {
-    return new PublishCoupon(this.driver, this.context);
+  listSchedules(): ListSchedules {
+    return new ListSchedules(this.driver, this.context);
   }
 
   async close(): Promise<void> {

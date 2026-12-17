@@ -1,15 +1,15 @@
 import { DEFAULTS } from '../defaults.js';
-import { ClockConfig } from '../scenario-context.js';
-import { ThenContractStage } from '../then/then-contract.js';
-import { WhenStage } from '../when/when-stage.js';
+import type { ClockConfig } from '../scenario-context.js';
+import type { WhenStage } from '../when/when-stage.js';
+import type { ThenStage } from '../then/then-stage.js';
 import type { GivenStage } from './given-stage.js';
-import type { GivenClock as IGivenClock } from '../../../port/given/steps/given-clock.js';
+import type { GivenClock as IGivenClock } from '../../../port/given/given-stage.js';
 import { nonEmptyOr } from '../../../../common/fallback.js';
 
 export class GivenClock implements IGivenClock {
   constructor(
     private readonly stage: GivenStage,
-    private readonly config: ClockConfig,
+    readonly config: ClockConfig,
   ) {}
 
   withTime(time?: string): this {
@@ -35,7 +35,7 @@ export class GivenClock implements IGivenClock {
     return this.stage.when();
   }
 
-  then(): ThenContractStage {
+  then(): ThenStage {
     return this.stage.then();
   }
 }

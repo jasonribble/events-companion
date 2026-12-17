@@ -3,10 +3,6 @@ import type { Result } from '../../../../common/result.js';
 import { success, failure } from '../../../../common/result.js';
 import type { SystemError } from '../../../port/dtos/errors/SystemError.js';
 import { HomePage } from './pages/HomePage.js';
-import { NewOrderPage } from './pages/NewOrderPage.js';
-import { OrderHistoryPage } from './pages/OrderHistoryPage.js';
-import { OrderDetailsPage } from './pages/OrderDetailsPage.js';
-import { CouponManagementPage } from './pages/CouponManagementPage.js';
 
 export class EventsCompanionUiClient {
   private context: BrowserContext | null = null;
@@ -32,22 +28,6 @@ export class EventsCompanionUiClient {
     } catch (e) {
       return failure({ message: `EventsCompanion UI not available: ${String(e)}`, fieldErrors: [] });
     }
-  }
-
-  newOrderPage(): NewOrderPage {
-    return new NewOrderPage(this.requirePage());
-  }
-
-  orderHistoryPage(): OrderHistoryPage {
-    return new OrderHistoryPage(this.requirePage());
-  }
-
-  orderDetailsPage(): OrderDetailsPage {
-    return new OrderDetailsPage(this.requirePage());
-  }
-
-  couponManagementPage(): CouponManagementPage {
-    return new CouponManagementPage(this.requirePage());
   }
 
   async close(): Promise<void> {

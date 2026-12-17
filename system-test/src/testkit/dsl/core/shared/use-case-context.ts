@@ -59,6 +59,14 @@ export class UseCaseContext {
     this.resultMap.set(alias, value);
   }
 
+  /** A stored result wins over a literal id, so `SCHEDULE_ID` resolves to the created schedule. */
+  resolveScheduleId(aliasOrValue: string | null): string | null {
+    if (aliasOrValue === null || this.isBlank(aliasOrValue)) {
+      return aliasOrValue;
+    }
+    return this.resultMap.get(aliasOrValue) ?? aliasOrValue;
+  }
+
   getResultValue(alias: string): string;
   getResultValue(alias: string | null): string | null;
   getResultValue(alias: string | null | undefined): string | null | undefined;

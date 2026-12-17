@@ -1,9 +1,19 @@
-import type { ThenClock } from './steps/then-clock.js';
-import type { ThenProduct } from './steps/then-product.js';
-import type { ThenCountry } from './steps/then-country.js';
+export interface ThenSchedule {
+  shouldSucceed(): ThenScheduleResult;
+  shouldFail(): ThenScheduleResult;
+  and(): ThenSchedule;
+}
+
+export interface ThenScheduleResult extends PromiseLike<void> {
+  withName(name: string): ThenScheduleResult;
+  withSessions(sessions: unknown[]): ThenScheduleResult;
+  and(): this;
+}
+
+export interface ThenClock extends PromiseLike<void> {
+  hasTime(time?: string): this;
+}
 
 export interface ThenStage {
   clock(): ThenClock;
-  product(skuAlias: string): ThenProduct;
-  country(countryAlias: string): ThenCountry;
 }
