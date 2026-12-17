@@ -22,6 +22,7 @@ system-test:
         at-test: system-test/tests/latest/acceptance
         common: system-test/src/testkit/common
         common-domain: system-test/src/testkit/common/domain
+        ct-test: system-test/tests/latest/contract
         dsl-core: system-test/src/testkit/dsl/core
         dsl-port: system-test/src/testkit/dsl/port
         external-system-driver-adapter: system-test/src/testkit/driver/adapter/external

@@ -37,5 +37,10 @@ export default defineConfig({
       testMatch: '**/e2e/**/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'contract-test',
+      testDir: './tests',
+      testMatch: '**/contract/**/*.spec.ts',
+    },
   ],
 });
