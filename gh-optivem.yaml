@@ -11,7 +11,7 @@ system:
     repo: jasonribble/events-companion
     lang: typescript
     sonar-project: jasonribble_events-companion-system
-    db-migration-path: db/migrations
+    db-migration-path: system/db/migrations
 system-test:
     path: system-test
     repo: jasonribble/events-companion

@@ -6,9 +6,9 @@ import {
 import * as fs from 'fs';
 import * as path from 'path';
 
-// Canonical schema — the same migrations Flyway applies (db/migrations).
+// Canonical schema — the same migrations Flyway applies (system/db/migrations).
 // Applied to the throwaway container so the test exercises the real DDL.
-const MIGRATIONS_DIR = path.resolve(__dirname, '../../../db/migrations');
+const MIGRATIONS_DIR = path.resolve(__dirname, '../../db/migrations');
 
 async function applyMigrations(
   container: StartedPostgreSqlContainer,
