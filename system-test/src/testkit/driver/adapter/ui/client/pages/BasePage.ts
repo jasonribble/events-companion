@@ -8,6 +8,27 @@ export const PAGE_TIMEOUT_MS = 30_000;
 export abstract class BasePage {
   constructor(protected readonly page: Page) {}
 
+  /**
+   * Resolves once either the page's content or an error notification has
+   * rendered, so a read-only page can report success without a notification.
+   */
+  async settle(contentTestId: string): Promise<Result<void, SystemError>> {
+    const content = this.page.locator(`[data-testid='${contentTestId}']`);
+    const notification = this.page.locator("[role='alert'].notification");
+
+    await content.or(notification).first().waitFor({ state: 'visible', timeout: PAGE_TIMEOUT_MS });
+
+    if (await this.hasErrorNotification()) {
+      const result = await this.getResult();
+      if (!result.success) return failure(result.error);
+    }
+    return success(undefined);
+  }
+
+  private async hasErrorNotification(): Promise<boolean> {
+    return (await this.page.locator("[role='alert'].notification.error").count()) > 0;
+  }
+
   async getResult(previousNotificationId?: string): Promise<Result<string, SystemError>> {
     const baseSelector = previousNotificationId
       ? `[role='alert'].notification:not([data-notification-id='${previousNotificationId}'])`

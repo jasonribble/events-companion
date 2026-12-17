@@ -5,7 +5,7 @@ const SESSIONS = [
   { id: 'ses-2', title: 'Closing Panel', time: '2026-09-01T16:00:00Z', room: 'Main Hall' },
 ];
 
-forChannels(ChannelType.API)(() => {
+forChannels(ChannelType.UI, ChannelType.API)(() => {
   test('shouldBeAbleToCreateSchedule', async ({ scenario }) => {
     await scenario
       .given()
@@ -15,23 +15,26 @@ forChannels(ChannelType.API)(() => {
       .when()
       .schedule()
       .creatingSchedule()
-
       .shouldSucceed()
       .withName('Developer Summit')
       .withSessions(SESSIONS);
   });
 
   test('shouldBeAbleToRetrieveACreatedSchedule', async ({ scenario }) => {
-    await scenario
+    const given = await scenario
       .given()
       .schedule()
       .named('Retrieval Check')
       .withSessions(SESSIONS)
+      .existing();
+
+    await given
       .when()
       .schedule()
-      .creatingSchedule()
-
-      .shouldSucceed();
+      .requestingSchedule('SCHEDULE_ID')
+      .shouldSucceed()
+      .withName('Retrieval Check')
+      .withSessions(SESSIONS);
   });
 
   test('shouldBeAbleToListSchedules', async ({ scenario }) => {
@@ -47,7 +50,6 @@ forChannels(ChannelType.API)(() => {
       .when()
       .schedule()
       .requestingSchedule('999999')
-
       .shouldFail();
   });
 });

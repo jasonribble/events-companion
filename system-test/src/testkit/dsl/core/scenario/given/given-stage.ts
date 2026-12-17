@@ -22,7 +22,7 @@ export class GivenStage implements IGivenStage {
   }
 
   schedule(): GivenSchedule {
-    return new GivenSchedule(this, this.ctx);
+    return new GivenSchedule(this, this.ctx, this.useCaseContext);
   }
 
   and(): this {

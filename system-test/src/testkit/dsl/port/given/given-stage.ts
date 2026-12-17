@@ -13,6 +13,7 @@ export interface GivenClock {
 export interface GivenSchedule {
   named(name: string): GivenSchedule;
   withSessions(sessions: unknown[]): GivenSchedule;
+  existing(): Promise<GivenSchedule>;
   and(): GivenSchedule;
   when(): WhenStage;
 }
