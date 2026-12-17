@@ -31,5 +31,11 @@ export default defineConfig({
       testMatch: '**/smoke/**/*.spec.ts',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'e2e-test',
+      testDir: './tests',
+      testMatch: '**/e2e/**/*.spec.ts',
+      use: { ...devices['Desktop Chrome'] },
+    },
   ],
 });
