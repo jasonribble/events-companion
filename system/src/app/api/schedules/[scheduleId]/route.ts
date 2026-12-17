@@ -1,43 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { findPickedSessions } from '@/lib/picks';
-import { getCurrentTime } from '@/lib/external';
-import { buildCalendarFeed } from '@/lib/calendar';
+import { findScheduleById } from '@/lib/schedules';
 import { notFoundResponse, internalErrorResponse } from '@/lib/errors';
 
-const TOKEN_PATTERN = /^(att-[0-9a-f-]{36})(?:\.ics)?$/i;
-
-/**
- * The subscription link from the use case: a calendar app fetches this on a
- * schedule, so the attendee's personal schedule stays current with no push
- * integration. Deliberately not cached — the feed must reflect fresh picks.
- */
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ scheduleId: string }> }
 ) {
   try {
     const { scheduleId } = await params;
-    const match = TOKEN_PATTERN.exec(scheduleId);
-    if (!match) {
-      return notFoundResponse('Schedule does not exist.');
-    }
-    const attendeeToken = match[1];
-
-    const sessions = await findPickedSessions(attendeeToken);
-    if (sessions.length === 0) {
+    const id = Number(scheduleId);
+    if (!Number.isInteger(id) || id <= 0) {
       return notFoundResponse('Schedule does not exist.');
     }
 
-    const generatedAt = await getCurrentTime();
-    const feed = buildCalendarFeed('My schedule', sessions, generatedAt);
+    const schedule = await findScheduleById(id);
+    if (!schedule) {
+      return notFoundResponse('Schedule does not exist.');
+    }
 
-    return new NextResponse(feed, {
-      status: 200,
-      headers: {
-        'Content-Type': 'text/calendar; charset=utf-8',
-        'Content-Disposition': 'inline; filename="schedule.ics"',
-        'Cache-Control': 'no-store',
-      },
+    return NextResponse.json({
+      id: Number(schedule.id),
+      name: schedule.name,
+      sessions: schedule.sessions,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

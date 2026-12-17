@@ -27,6 +27,12 @@ export interface SessionRow {
   room: string;
 }
 
+export interface ScheduleRow {
+  id: number;
+  name: string;
+  sessions: unknown[];
+}
+
 // Releases the connection pool. Tests must call this before stopping a
 // Testcontainers Postgres, otherwise the container shutdown surfaces as an
 // unhandled "terminating connection due to administrator command" pool error.
