@@ -1,4 +1,4 @@
-import { loadConfiguration, TestConfig } from '../../config/configuration-loader.js';
+import { loadConfiguration, type TestConfig } from '../../config/configuration-loader.js';
 import { ScenarioDsl, AppContext } from './dsl/scenario-dsl.js';
 import type { ChannelMode } from './dsl/scenario-dsl.js';
 import { UseCaseContext } from './dsl/core/shared/use-case-context.js';
@@ -6,9 +6,9 @@ import { EventsCompanionApiDriver } from './driver/adapter/api/events-companion-
 import { EventsCompanionUiDriver } from './driver/adapter/ui/events-companion-ui-driver.js';
 import { ClockRealDriver } from './driver/adapter/external/clock/clock-real-driver.js';
 import { ClockStubDriver } from './driver/adapter/external/clock/clock-stub-driver.js';
-import { ClockDriver } from './driver/port/external/clock/clock-driver.js';
+import type { ClockDriver } from './driver/port/external/clock/clock-driver.js';
 import type { EventsCompanionDriver } from './driver/port/events-companion-driver.js';
-import { Browser } from 'playwright';
+import type { Browser } from 'playwright';
 import { ChannelType, type ChannelTypeValue } from './channel/channel-type.js';
 import { envOrDefault, nonEmptyOr } from './common/fallback.js';
 

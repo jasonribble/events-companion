@@ -4,8 +4,8 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
-// Layer boundaries of the test kit (optivem/shop#221). TypeScript keeps one npm package, so the
-// directions the .NET projects get from their project references are enforced here instead:
+// Layer boundaries of the test kit (optivem/shop#221). The kit is one npm package, so the
+// directions its layers may depend in are enforced here:
 //   channel, common       -> nothing else in the kit
 //   driver/port           -> common
 //   driver/adapter        -> driver/port, common
@@ -34,7 +34,7 @@ const restrict = (files, forbidden, ignores = []) => ({
 
 export default defineConfig(
     {
-        ignores: ['playwright-report/**', 'test-results/**', 'dist/**'],
+        ignores: ['playwright-report/**', 'test-results/**', 'junit-results/**', 'dist/**'],
     },
     js.configs.recommended,
     ...tseslint.configs.recommendedTypeChecked,
@@ -47,10 +47,11 @@ export default defineConfig(
             'playwright/expect-expect': [
                 'warn',
                 {
-                    assertFunctionNames: ['shouldSucceed', 'shouldFail', 'shouldBeRunning'],
-                    assertFunctionPatterns: ['^has[A-Z]'],
+                    assertFunctionNames: ['shouldSucceed', 'shouldFail', 'shouldBeRunning', 'assertThatResult', 'isUnavailable'],
+                    assertFunctionPatterns: ['^has[A-Z]', '^contains[A-Z]'],
                 },
             ],
+            'playwright/no-skipped-test': ['warn', { allowConditional: true }],
         },
     },
     {
@@ -63,6 +64,8 @@ export default defineConfig(
         },
         rules: {
             '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+            '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+            '@typescript-eslint/no-import-type-side-effects': 'error',
         },
     },
     restrict(['src/testkit/channel/**'], [layer('common'), layer('driver'), layer('dsl'), ...outsideKit]),

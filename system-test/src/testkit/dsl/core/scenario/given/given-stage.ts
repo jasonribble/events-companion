@@ -2,7 +2,7 @@ import { DEFAULTS } from '../defaults.js';
 import type { UseCaseContext } from '../../shared/use-case-context.js';
 import type { AppContext } from '../app-context.js';
 import type { EventsCompanionDriver } from '../../../../driver/port/events-companion-driver.js';
-import { ScenarioContext } from '../scenario-context.js';
+import type { ScenarioContext } from '../scenario-context.js';
 import { WhenStage } from '../when/when-stage.js';
 import { ThenStage } from '../then/then-stage.js';
 import { GivenClock } from './given-clock.js';

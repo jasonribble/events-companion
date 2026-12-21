@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 import type { AsyncCloseable } from '../../../../driver/port/async-closeable.js';
-import { AppContext } from '../app-context.js';
+import type { AppContext } from '../app-context.js';
 
 /**
  * System-agnostic readiness assumptions. Each external system that the kit
