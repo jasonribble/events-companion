@@ -95,7 +95,8 @@ time-dependent rules deterministic without a database round-trip.
 The test kit (`system-test/`) is organised as ports and adapters:
 
 - `driver/port` — channel-agnostic driver interfaces and DTOs
-  (`EventsCompanionDriver`, request/response types).
+  (`EventsCompanionDriver`, request/response types); its other shared,
+  non-driver types live in `driver/port/shared` (`AsyncCloseable`).
 - `driver/adapter/api` and `driver/adapter/ui` — one adapter per channel.
 - `driver/adapter/external` — Clock adapter (stub and real).
 - `driver/adapter/shared` — HTTP/Playwright/WireMock plumbing used by the
@@ -107,8 +108,8 @@ The test kit (`system-test/`) is organised as ports and adapters:
 - `dsl/core/scenario` — generic Given/When/Then shell, domain-neutral
   (`scenario-dsl.ts`, `app-context.ts`, and the `given`, `when`, `then`
   stages).
-- `dsl/core/shared` — reusable pieces such as `AsyncCloseable` and the
-  use-case result/verification bases.
+- `dsl/core/shared` — reusable pieces such as the use-case
+  result/verification bases.
 
 Suite groups are declared in `system-test/tests.yaml`:
 `acceptance-parallel-{api,ui}`, `acceptance-isolated-{api,ui}` (fanned out by
