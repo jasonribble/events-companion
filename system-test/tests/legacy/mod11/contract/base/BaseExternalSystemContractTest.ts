@@ -6,6 +6,6 @@
 // so this module exposes only the test-type alias used by the per-entity
 // contract helpers (BaseClockContractTest, BaseErpContractTest).
 
-import type { withApp } from '../../../../../src/testkit/driver/adapter/shared/client/playwright/withApp.js';
+import type { withApp } from '../../../../../src/testkit/fixtures/withApp.js';
 
 export type ContractTest = ReturnType<typeof withApp>;

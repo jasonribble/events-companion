@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import type { AsyncCloseable } from '../../shared/async-closeable.js';
+import type { AsyncCloseable } from '../../../../driver/port/async-closeable.js';
 import { AppContext } from '../app-context.js';
 
 /**

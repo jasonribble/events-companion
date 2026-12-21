@@ -4,10 +4,10 @@
 import { test as base } from '@playwright/test';
 import { chromium } from 'playwright';
 import { ChannelContext } from '@optivem/optivem-testing';
-import { ChannelType } from '../../../../../channel/channel-type.js';
-import { createScenario, type Channel, type ExternalSystemMode } from '../../../../../test-setup.js';
-import type { ScenarioDsl } from '../../../../../dsl/scenario-dsl.js';
-import { envOrDefault } from '../../../../../common/fallback.js';
+import { ChannelType } from '../channel/channel-type.js';
+import { createScenario, type Channel, type ExternalSystemMode } from '../test-setup.js';
+import type { ScenarioDsl } from '../dsl/scenario-dsl.js';
+import { envOrDefault } from '../common/fallback.js';
 
 export function withApp() {
     return base.extend<{ scenario: ScenarioDsl }>({

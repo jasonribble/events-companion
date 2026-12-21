@@ -1,6 +1,6 @@
 import { test as base } from '@playwright/test';
 import { ChannelContext, bindChannels } from '@optivem/optivem-testing';
-import { bindTestEach } from '../../../../src/testkit/driver/adapter/shared/client/playwright/bindTestEach.js';
+import { bindTestEach } from '../../../../src/testkit/fixtures/bindTestEach.js';
 import { chromium } from 'playwright';
 import type { Browser } from 'playwright';
 import { loadConfiguration } from '../../../../config/configuration-loader.js';

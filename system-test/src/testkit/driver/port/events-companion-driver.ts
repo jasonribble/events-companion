@@ -1,5 +1,5 @@
 import type { Result } from '../../common/result.js';
-import type { AsyncCloseable } from '../../dsl/core/shared/async-closeable.js';
+import type { AsyncCloseable } from './async-closeable.js';
 import type { GoToEventsCompanionRequest } from './dtos/GoToEventsCompanionRequest.js';
 import type { GoToEventsCompanionResponse } from './dtos/GoToEventsCompanionResponse.js';
 import type { CreateScheduleRequest } from './dtos/CreateScheduleRequest.js';
